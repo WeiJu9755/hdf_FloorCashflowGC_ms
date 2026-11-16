@@ -1,5 +1,20 @@
 <?php
 
+if (!function_exists('qty_round3')) {
+	// 數量四捨五入到小數第三位
+	function qty_round3($value) {
+		$value = str_replace(',', '', trim((string)$value));
+		if ($value === '' || !is_numeric($value)) {
+			return $value;
+		}
+		$rounded = round((float)$value, 3);
+		if ($rounded == 0) {
+			$rounded = 0;
+		}
+		return number_format($rounded, 3, '.', '');
+	}
+}
+
 session_start();
 $memberID = $_SESSION['memberID'];
 $powerkey = $_SESSION['powerkey'];
@@ -51,7 +66,7 @@ function processform($aFormValues){
 				$objResponse->script("jAlert('警示', '請輸入有效的非負數量。', 'red', '', 2000);");
 				return $objResponse;
 			}
-			$quantities[$field] = addslashes($value);
+			$quantities[$field] = addslashes(qty_round3($value));
 		}
 		$std_layer_qty = $quantities['std_layer_qty'];
 		$roof_protrusion_qty = $quantities['roof_protrusion_qty'];
@@ -153,11 +168,11 @@ if ($mDB->rowCount() > 0) {
 	$construction_days_first_floor = $row['construction_days_first_floor'];
 	$construction_days_per_floor = $row['construction_days_per_floor'];
 	$std_layer_floor = $row['std_layer_floor'];
-	$std_layer_qty = $row['std_layer_qty'];
+	$std_layer_qty = qty_round3($row['std_layer_qty']);
 	$roof_protrusion_floor = $row['roof_protrusion_floor'];
-	$roof_protrusion_qty = $row['roof_protrusion_qty'];
-	$layout_std_layer_qty = $row['layout_std_layer_qty'];
-	$layout_roof_protrusion_qty = $row['layout_roof_protrusion_qty'];
+	$roof_protrusion_qty = qty_round3($row['roof_protrusion_qty']);
+	$layout_std_layer_qty = qty_round3($row['layout_std_layer_qty']);
+	$layout_roof_protrusion_qty = qty_round3($row['layout_roof_protrusion_qty']);
 	$outsourcing = $row['outsourcing'];
 }
 
@@ -500,19 +515,19 @@ $style_css
 						<div class="edit_grid">
 							<div class="edit_item">
 								<div class="field_label">標準層數量(M2)</div>
-								<input type="number" min="0" step="any" class="inputtext qty_input" id="std_layer_qty" name="std_layer_qty" size="20" value="$std_layer_qty" onchange="setEdit();"/>
+								<input type="number" min="0" step="0.001" class="inputtext qty_input" id="std_layer_qty" name="std_layer_qty" size="20" value="$std_layer_qty" onchange="qtyRound3Input(this);setEdit();"/>
 							</div>
 							<div class="edit_item">
 								<div class="field_label">屋突層數量(M2)</div>
-								<input type="number" min="0" step="any" class="inputtext qty_input" id="roof_protrusion_qty" name="roof_protrusion_qty" size="20" value="$roof_protrusion_qty" onchange="setEdit();"/>
+								<input type="number" min="0" step="0.001" class="inputtext qty_input" id="roof_protrusion_qty" name="roof_protrusion_qty" size="20" value="$roof_protrusion_qty" onchange="qtyRound3Input(this);setEdit();"/>
 							</div>
 							<div class="edit_item">
 								<div class="field_label"><span class="label_highlight">放樣</span>標準層數量(M2)</div>
-								<input type="number" min="0" step="any" class="inputtext qty_input" id="layout_std_layer_qty" name="layout_std_layer_qty" size="20" value="$layout_std_layer_qty" onchange="setEdit();"/>
+								<input type="number" min="0" step="0.001" class="inputtext qty_input" id="layout_std_layer_qty" name="layout_std_layer_qty" size="20" value="$layout_std_layer_qty" onchange="qtyRound3Input(this);setEdit();"/>
 							</div>
 							<div class="edit_item">
 								<div class="field_label"><span class="label_highlight">放樣</span>屋突層數量(M2)</div>
-								<input type="number" min="0" step="any" class="inputtext qty_input" id="layout_roof_protrusion_qty" name="layout_roof_protrusion_qty" size="20" value="$layout_roof_protrusion_qty" onchange="setEdit();"/>
+								<input type="number" min="0" step="0.001" class="inputtext qty_input" id="layout_roof_protrusion_qty" name="layout_roof_protrusion_qty" size="20" value="$layout_roof_protrusion_qty" onchange="qtyRound3Input(this);setEdit();"/>
 							</div>
 						</div>
 					</div>
@@ -532,6 +547,23 @@ $style_css
 	</div>
 </div>
 <script>
+
+// 數量四捨五入到小數第三位
+function qtyRound3(value) {
+	var text = String(value === null || value === undefined ? '' : value).replace(/,/g, '').trim();
+	if (text === '' || isNaN(text)) {
+		return text;
+	}
+	var num = Number(text);
+	var rounded = (num < 0 ? -1 : 1) * Math.round((Math.abs(num) + Number.EPSILON) * 1000) / 1000;
+	return (rounded === 0 ? 0 : rounded).toFixed(3);
+}
+
+function qtyRound3Input(el) {
+	if (el) {
+		el.value = qtyRound3(el.value);
+	}
+}
 
 function CheckValue(thisform) {
 	xajax_processform(xajax.getFormValues('modifyForm'));
