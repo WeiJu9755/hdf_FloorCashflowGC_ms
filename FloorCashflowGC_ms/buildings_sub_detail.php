@@ -83,7 +83,7 @@ $list_view=<<<EOT
 							<th scope="col" class="text-center text-nowrap vmiddle" style="width:5%;">預計<br>收款金額</th>
 							<th scope="col" class="text-center text-nowrap vmiddle" style="width:5%;">實際扣抵<br>保留/租賃預收差款</th>
 							<th scope="col" class="text-center text-nowrap vmiddle" style="width:5%;">實際扣抵<br>預收款</th>
-							<th scope="col" class="text-center text-nowrap vmiddle" style="width:5%;">實際扣抵<br>其他扣抵款</th>
+							<th scope="col" class="text-center text-nowrap vmiddle" style="width:5%;">實際扣抵<br>其他扣款</th>
 							<th scope="col" class="text-center text-nowrap vmiddle" style="width:5%;">預計收款日</th>
 							<th scope="col" class="text-center text-nowrap vmiddle" style="width:5%;">實際<br>交版日期</th>
 							<th scope="col" class="text-center text-nowrap vmiddle" style="width:5%;">實際<br>灌漿日期</th>
@@ -337,6 +337,22 @@ $list_view
 						+'</div>';
 				}
 
+				function showOtherDeductionAmount(idx) {
+					var values = showText(idx).split('||');
+					while (values.length < 4) {
+						values.push('');
+					}
+					for (var i = 0; i < values.length; i++) {
+						values[i] = (values[i] != null && values[i] != '' && values[i] != 0) ? number_format(values[i], 0) : '';
+					}
+					return '<div class="deduction-amount-box">'
+						+'<div class="collection-amount-line"><span class="collection-amount-label">第一次開票：</span><span class="collection-amount-value first-stage-value">'+values[0]+'</span></div>'
+						+'<div class="collection-amount-line"><span class="collection-amount-label">第一次不開票：</span><span class="collection-amount-value first-stage-value">'+values[1]+'</span></div>'
+						+'<div class="collection-amount-line"><span class="collection-amount-label">第二次開票：</span><span class="collection-amount-value second-stage-value">'+values[2]+'</span></div>'
+						+'<div class="collection-amount-line"><span class="collection-amount-label">第二次不開票：</span><span class="collection-amount-value second-stage-value">'+values[3]+'</span></div>'
+						+'</div>';
+				}
+
 				function showCollectionDate(idx) {
 					var values = showText(idx).split('||');
 					while (values.length < 4) {
@@ -414,8 +430,8 @@ $list_view
 
 				$('td:eq(6)', nRow).html( '<div class="d-flex justify-content-center align-items-center size12 text-center" style="height:auto;min-height:32px;">'+advance_payment_deduction_amount+'</div>' );
 
-				//實際扣抵其他扣抵款
-				var other_deduction_amount = showDeductionAmount(7, '第一次', '第二次');
+				//實際扣抵其他扣款（開進發票／不開進發票）
+				var other_deduction_amount = showOtherDeductionAmount(7);
 
 				$('td:eq(7)', nRow).html( '<div class="d-flex justify-content-center align-items-center size12 text-center" style="height:auto;min-height:32px;">'+other_deduction_amount+'</div>' );
 
