@@ -93,13 +93,12 @@ $list_view=<<<EOT
 							<th scope="col" class="text-center text-nowrap vmiddle" style="width:5%;">實際<br>收款金額</th>
 							<th scope="col" class="text-center text-nowrap vmiddle" style="width:5%;">實際<br>收款日</th>
 							<th scope="col" class="text-center text-nowrap vmiddle" style="width:5%;">收款階段</th>
-							<th scope="col" class="text-center text-nowrap vmiddle" style="width:5%;">備註</th>
 							<th scope="col" class="text-center text-nowrap vmiddle" style="width:5%;">處理</th>
 						</tr>
 					</thead>
 					<tbody class="table-group-divider">
 						<tr>
-							<td colspan="19" class="dataTables_empty">資料載入中...</td>
+							<td colspan="18" class="dataTables_empty">資料載入中...</td>
 						</tr>
 					</tbody>
 				</table>
@@ -204,6 +203,37 @@ $show_buildings_sub_detail=<<<EOT
 .collection-amount-gap {
 	display: inline-block;
 	width: 18px;
+}
+
+/* 備註改為每層樓下方整列顯示 */
+#buildings_sub_detail_table tr.floor-remark-row > td {
+	white-space: normal !important;
+	background-color: #fffbea;
+	padding: 4px 10px 8px 10px;
+	border-top: 1px dashed #c9ccd1;
+}
+.floor-remark-box {
+	display: flex;
+	gap: 8px;
+	align-items: flex-start;
+	text-align: left;
+	position: sticky;
+	left: 0;
+}
+.floor-remark-label {
+	flex: 0 0 auto;
+	font-weight: 700;
+	color: #92400e;
+	white-space: nowrap;
+}
+.floor-remark-text {
+	flex: 1 1 auto;
+	min-width: 0;
+	color: #0f172a;
+	line-height: 1.6;
+	white-space: pre-wrap;
+	word-break: break-word;
+	overflow-wrap: anywhere;
 }
 </style>
 
@@ -480,10 +510,7 @@ $list_view
 
 				$('td:eq(16)', nRow).html( '<div class="d-flex justify-content-start align-items-center size12 text-start" style="height:auto;min-height:32px;">'+payment_request_stage+'</div>' );
 
-				//備註
-				var remark = showText(17);
-
-				$('td:eq(17)', nRow).html( '<div class="d-flex justify-content-start align-items-center size12 text-start" style="height:auto;min-height:32px;">'+remark+'</div>' );
+				//備註改由 drawCallback 於該樓層下方整列顯示（aData[17]）
 
 				//編輯
 				var url1 = "openfancybox_edit('/index.php?ch=buildings_sub_detail_modify&auto_seq="+aData[18]+"&fm=$fm',800,'96%','');";
@@ -495,18 +522,50 @@ $list_view
 						//+'<button type="button" class="btn btn-light" onclick="'+mdel+'" title="刪除"><i class="bi bi-trash"></i></button>'
 						+'</div>';
 				
-				$('td:eq(18)', nRow).html( '<div class="d-flex justify-content-center align-items-center text-center" style="height:auto;">'+show_btn+'</div>' );
+				$('td:eq(17)', nRow).html( '<div class="d-flex justify-content-center align-items-center text-center" style="height:auto;">'+show_btn+'</div>' );
 
 				return nRow;
+			},
+			"drawCallback": function() {
+				var api = this.api();
+				//備註：每層樓資料列下方加一整列顯示，空白則不顯示
+				api.rows({ page: 'current' }).every(function() {
+					var d = this.data();
+					var remark = (d != null && d[17] != null) ? String(d[17]) : '';
+					if ($.trim(remark) !== '') {
+						var html = '<div class="floor-remark-box size12"><span class="floor-remark-label"><i class="bi bi-chat-left-text"></i>&nbsp;備註：</span><div class="floor-remark-text">'+$('<div>').text(remark).html()+'</div></div>';
+						this.child(html, 'floor-remark-row').show();
+					}
+				});
+				setTimeout(function() {
+					api.columns.adjust();
+					fitBuildingsSubDetailRemarkWidth();
+				}, 0);
 			}
-			
+
 		});
-	
-		
+
+
 		oTable = $('#buildings_sub_detail_table').dataTable();
-		
+
+		$(window).off('resize.buildingsSubDetail').on('resize.buildingsSubDetail', function() {
+			if ($.fn.dataTable.isDataTable('#buildings_sub_detail_table')) {
+				$('#buildings_sub_detail_table').DataTable().columns.adjust();
+				fitBuildingsSubDetailRemarkWidth();
+			}
+		});
+
 	} );
-	
+
+//表格可左右捲動時，備註寬度跟著可視區域，不必橫向捲動才能看完
+function fitBuildingsSubDetailRemarkWidth() {
+	var body = $('#buildings_sub_detail_table').closest('.dataTables_scrollBody');
+	var w = body.length ? body[0].clientWidth : 0;
+	if (w > 0) {
+		$('#buildings_sub_detail_table tr.floor-remark-row .floor-remark-box').css('max-width', (w - 24) + 'px');
+	}
+}
+
 
 var buildings_sub_detail_myDel = function(auto_seq) {
 
