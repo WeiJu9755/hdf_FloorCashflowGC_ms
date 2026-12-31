@@ -1,5 +1,5 @@
 <?php
-echo "test push";
+
 error_reporting(E_ALL & ~E_DEPRECATED & ~E_NOTICE);
 
 $isCronChild = getenv('HDF_CRONTAB_CHILD') === '1';
